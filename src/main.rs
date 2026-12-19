@@ -1,4 +1,5 @@
 mod job;
+mod navigation;
 mod records;
 use drivewren::*;
 use gtk::{
@@ -33,14 +34,20 @@ fn main() -> glib::ExitCode {
     let app = Application::builder()
         .application_id("com.wrenluma.drivewren")
         .build();
-    app.connect_activate(|app|{
-if let Some(w)=app.active_window(){w.present();return}
+    configure(&app);
+    app.run()
+}
+fn configure(app: &Application) {
+    let current = Rc::new(RefCell::new(None::<Button>));
+    app.connect_activate(move |app|{
+if let Some(w)=app.active_window(){if let Some(home)=current.borrow().as_ref(){if home.is_sensitive(){home.emit_clicked();}}w.present();return}
 let dir=Rc::new(glib::user_data_dir().join("drivewren"));if let Err(e)=fs::create_dir_all(&*dir){eprintln!("{e}");return}
-let win=ApplicationWindow::builder().application(app).title("DriveWren").default_width(640).default_height(690).build();
+let win=ApplicationWindow::builder().application(app).title("DriveWren").default_width(820).default_height(690).build();
 let page=gtk::Box::new(Vertical,12);page.set_margin_top(22);page.set_margin_bottom(22);page.set_margin_start(26);page.set_margin_end(26);
-let scroll=gtk::ScrolledWindow::new();scroll.set_child(Some(&page));win.set_child(Some(&scroll));
-let title=label("DriveWren");title.add_css_class("title-1");page.append(&title);
-page.append(&label("Refresh. Verify. Preserve.     /     Read-only edition     •     0.1.0"));
+let library=gtk::Box::new(Vertical,10);
+let home=navigation::build(&win,&page,&library,&dir);
+current.replace(Some(home.clone()));
+let title=label("Drive Maintenance");title.add_css_class("title-1");page.append(&title);
 let row=gtk::Box::new(Horizontal,8);let drives=ComboBoxText::new();drives.set_hexpand(true);row.append(&drives);
 let reload=Button::with_label("Rescan");row.append(&reload);page.append(&row);
 let details=label("Select a drive to see its details.");page.append(&details);
@@ -55,10 +62,10 @@ options.append(&label("Maintenance interval in calendar months"));let months=gtk
 let apply=Button::with_label("Save drive settings");options.append(&apply);
 for t in ["Refresh • Disabled – interruption may destroy data","Destructive test • Disabled – erases all data"]{let b=Button::with_label(t);b.set_sensitive(false);options.append(&b)}
 advanced.set_child(Some(&options));page.append(&advanced);
-page.append(&gtk::Separator::new(Horizontal));let heading=label("Maintenance history  ·  All drives");heading.add_css_class("heading");page.append(&heading);
-let past=ComboBoxText::new();page.append(&past);let actions=gtk::Box::new(Horizontal,8);
+library.append(&gtk::Separator::new(Horizontal));let heading=label("Maintenance history  ·  All drives");heading.add_css_class("heading");library.append(&heading);
+let past=ComboBoxText::new();library.append(&past);let actions=gtk::Box::new(Horizontal,8);
 let preview=Button::with_label("Preview / Print PDF");let export=Button::with_label("Export history");let folder=Button::with_label("Reports & logs");
-for b in [&preview,&export,&folder]{actions.append(b)}page.append(&actions);
+for b in [&preview,&export,&folder]{actions.append(b)}library.append(&actions);
 let list=Rc::new(RefCell::new(Vec::<V>::new()));
 let refresh=Rc::new({let dir=dir.clone();let past=past.clone();let drives=drives.clone();move||{
 past.remove_all();for r in history(&dir){let id=r["stamp"].to_string();
@@ -94,7 +101,7 @@ win.connect_close_request({let stop=stop.clone();move |_|if stop.is_sensitive(){
 start.connect_clicked({let drives=drives.clone();let reload=reload.clone();let refresh=refresh.clone();move |b|{
 let Some(d)=selected()else{return};let m=months.value_as_int() as u32;let note=notes.text().to_string();
 let kind=if mode.active()==Some(0){"verify"}else{"health"};
-let controls=[b.clone().upcast::<gtk::Widget>(),drives.clone().upcast(),reload.clone().upcast(),mode.clone().upcast(),advanced.clone().upcast()];
+let controls=[home.clone().upcast::<gtk::Widget>(),b.clone().upcast::<gtk::Widget>(),drives.clone().upcast(),reload.clone().upcast(),mode.clone().upcast(),advanced.clone().upcast()];
 for w in &controls{w.set_sensitive(false)}stop.set_sensitive(true);cancel.store(false,Ordering::Relaxed);bar.set_fraction(0.);status.set_text("Starting • waiting for authorization or SMART data…");
 let (tx,rx)=mpsc::channel();let cancel=cancel.clone();let dir=dir.as_ref().clone();
 std::thread::spawn(move||if let Err(e)=job::run(dir,d,kind,m,note,cancel,tx.clone()){let _=tx.send((0.,format!("Operation or report error: {e}")));});
@@ -102,7 +109,94 @@ let stop=stop.clone();let status=status.clone();let bar=bar.clone();let refresh=
 glib::timeout_add_local(Duration::from_millis(100),move||{
 loop{match rx.try_recv(){Ok((fraction,msg))=>{bar.set_fraction(fraction);status.set_text(&msg)},Err(mpsc::TryRecvError::Empty)=>return glib::ControlFlow::Continue,Err(_)=>{let msg=status.text();let f=bar.fraction();for w in &controls{w.set_sensitive(true)}stop.set_sensitive(false);refresh();status.set_text(&msg);bar.set_fraction(f);return glib::ControlFlow::Break}}}});}});
 reload.emit_clicked();refresh();win.present();
-if std::env::var_os("DRIVEWREN_DEMO").is_some(){drives.set_active(Some((drives.model().unwrap().iter_n_children(None)-1) as u32));start.emit_clicked();}
 });
-    app.run()
+}
+
+#[cfg(test)]
+mod navigation_tests {
+    use super::*;
+    fn find<T: IsA<gtk::Widget> + Clone>(
+        w: &gtk::Widget,
+        match_fn: &impl Fn(&T) -> bool,
+    ) -> Option<T> {
+        if let Ok(t) = w.clone().downcast::<T>() {
+            if match_fn(&t) {
+                return Some(t);
+            }
+        }
+        let mut child = w.first_child();
+        while let Some(c) = child {
+            if let Some(t) = find(&c, match_fn) {
+                return Some(t);
+            }
+            child = c.next_sibling()
+        }
+        None
+    }
+    #[test]
+    #[ignore = "Requires a graphical session and isolated XDG_DATA_HOME"]
+    fn home_interlock() {
+        let tmp = std::env::temp_dir().join(format!("dw-ui-{}", std::process::id()));
+        fs::create_dir(&tmp).unwrap();
+        std::env::set_var("XDG_DATA_HOME", &tmp);
+        gtk::init().unwrap();
+        let app = Application::builder()
+            .flags(gtk::gio::ApplicationFlags::NON_UNIQUE)
+            .build();
+        configure(&app);
+        app.register(None::<&gtk::gio::Cancellable>).unwrap();
+        app.activate();
+        let win = app.active_window().unwrap();
+        let root = win.upcast_ref::<gtk::Widget>();
+        let stack = find::<gtk::Stack>(root, &|s| s.child_by_name("home").is_some()).unwrap();
+        let button = |name: &str| {
+            find::<Button>(root, &|b| {
+                b.label().as_deref() == Some(name)
+                    || find::<Label>(b.upcast_ref(), &|l| l.text() == name).is_some()
+            })
+            .unwrap()
+        };
+        let home = button("Home");
+        let cards = button("Flash Capacity Tester")
+            .parent()
+            .unwrap()
+            .downcast::<gtk::Box>()
+            .unwrap();
+        let adjust = find::<gtk::ScrolledWindow>(root, &|_| true)
+            .unwrap()
+            .hadjustment();
+        adjust.set_page_size(420.);
+        assert_eq!(cards.orientation(), Vertical);
+        adjust.set_page_size(820.);
+        assert_eq!(cards.orientation(), Horizontal);
+        assert_eq!(stack.visible_child_name().as_deref(), Some("home"));
+        assert!(!button("Flash Capacity Tester").is_sensitive());
+        button("Drive Maintenance").emit_clicked();
+        let drives = find::<ComboBoxText>(stack.upcast_ref(), &|_| true).unwrap();
+        drives.set_active(Some(
+            (drives.model().unwrap().iter_n_children(None) - 1) as u32,
+        ));
+        assert!(drives.active_text().unwrap().contains("/    demo"));
+        button("Start").emit_clicked();
+        assert!(!home.is_sensitive());
+        app.activate();
+        home.emit_clicked();
+        assert_eq!(stack.visible_child_name().as_deref(), Some("maintenance"));
+        button("Stop safely").emit_clicked();
+        for _ in 0..100 {
+            glib::MainContext::default().iteration(false);
+            std::thread::sleep(Duration::from_millis(10));
+            if home.is_sensitive() {
+                break;
+            }
+        }
+        assert!(home.is_sensitive());
+        home.emit_clicked();
+        assert_eq!(stack.visible_child_name().as_deref(), Some("home"));
+        button("Drive Maintenance").emit_clicked();
+        app.activate();
+        assert_eq!(stack.visible_child_name().as_deref(), Some("home"));
+        win.close();
+        fs::remove_dir_all(tmp).unwrap()
+    }
 }

@@ -11,3 +11,9 @@ The [badblocks manual](https://man7.org/linux/man-pages/man8/badblocks.8.html) d
 Before adding writes, require an independent backup confirmation, verified offline exclusive ownership, system and holder rejection, external durable recovery records and power-loss tests. Destructive testing also needs separate opt-in and typed hardware identity. Neither mode exists in the backend.
 
 Stop waits for the current operation. Dismiss any pending authentication dialog. Kernel I/O may stall. The first failed read ends the scan and identifies the affected chunk, without estimating a total bad-sector count. After a crash a surviving initial record remains incomplete with unknown progress, and missing PDFs are regenerated at startup. Files are renamed atomically without a power-loss durability guarantee.
+
+## Module navigation
+
+Version 0.1.0 opens at Home. The shared toolbar provides reports, history, layout settings and About. A running job locks Home and a second launch presents the existing operation. No operation restarts automatically.
+
+Flash Capacity Tester is disabled and has no device picker or backend. Version 0.2.0 is a provisional target only. Before enabling it, verify that every entry shows a blocking permanent-data-loss warning before device selection, with Go Back and an initially unchecked acknowledgement controlling Continue. Never persist that acknowledgement. It grants no permission to write. Require a fresh device-specific confirmation immediately before a destructive test, revalidate hardware identity and reject active devices. Provide Home with the same operation lock and keep tester settings separate.

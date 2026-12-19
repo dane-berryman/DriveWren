@@ -6,7 +6,7 @@ DriveWren is a Rust and GTK4 application for checking cold-storage drives and ke
 
 ## Try it
 
-Run `drivewren` as a regular desktop user. Select **Practice drive** and press **Start** for a simulated 64 MiB read. Select **Preview / Print PDF** to open the saved report in your desktop viewer and press Ctrl+P to print. **Reports & logs** opens the local data folder. **Export history** writes history.json there, replacing the previous export.
+Run `drivewren` as a regular desktop user. Choose **Drive Maintenance**, then select **Practice drive** and press **Start** for a simulated 64 MiB read. Select **Preview / Print PDF** to open the saved report in your desktop viewer and press Ctrl+P to print. **Reports & logs** opens the local data folder. **Export history** writes history.json there, replacing the previous export.
 
 For hardware use, install a native package with its root-owned reader and a working desktop Polkit agent. Check the serial number, connection and capacity before starting. Verification reads the whole disk, including unused space. It can slow the system and stress failing media. Prioritise recovery if a drive already shows signs of failure. A successful read cannot validate file contents against a known good backup.
 
@@ -40,4 +40,4 @@ sudo install -D -o root -g root -m755 target/release/drivewren-reader /usr/lib/d
 
 ## Validation and limits
 
-Built locally on Linux Mint 27 x86_64. Eight automated tests passed. The GTK simulation and AppImage extraction run produced A4 PDFs. The reader was tested for rejection of unprivileged requests only. Real SMART, Polkit authorization, raw scans, removal during I/O, printer output, mounted loop devices, package installation, Fedora, Arch, Flatpak, ARM64 and other desktops remain unverified. See [safety](docs/SAFETY.md) and [architecture](docs/ARCHITECTURE.md).
+Built locally on Linux Mint 27 x86_64. Eight automated tests and the separate GTK navigation test passed. The GTK simulation and AppImage extraction run produced A4 PDFs. The reader was tested for rejection of unprivileged requests only. Real SMART, Polkit authorization, raw scans, removal during I/O, printer output, mounted loop devices, package installation, Fedora, Arch, Flatpak, ARM64 and other desktops remain unverified. See [safety](docs/SAFETY.md) and [architecture](docs/ARCHITECTURE.md).
