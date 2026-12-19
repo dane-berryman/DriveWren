@@ -1,0 +1,9 @@
+<component type="desktop-application">
+<id>com.wrenluma.drivewren</id><name>DriveWren</name>
+<summary>Verify drives and keep printable maintenance records</summary>
+<metadata_license>CC0-1.0</metadata_license><project_license>GPL-3.0-only</project_license>
+<description><p>Review SMART snapshots, run read-only scans and keep local PDF reports. Hardware checks need the host reader. A practice drive is included.</p></description>
+<launchable type="desktop-id">com.wrenluma.drivewren.desktop</launchable>
+<url type="homepage">https://github.com/dane-berryman/DriveWren</url>
+<releases><release version="0.1.0" date="2026-12-20"/></releases>
+</component>

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DriveWren
+Comment=Verify storage drives and review maintenance records
+Exec=drivewren
+Icon=com.wrenluma.drivewren
+Terminal=false
+Categories=System;Utility;

@@ -1,0 +1,22 @@
+app-id: com.wrenluma.drivewren
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+sdk-extensions: [org.freedesktop.Sdk.Extension.rust-stable]
+command: drivewren
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+modules:
+  - name: drivewren
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+    build-commands:
+      - cargo build --release --locked --offline --bin drivewren
+      - sh packaging/install.sh /app
+    sources:
+      - type: dir
+        path: .
+        skip: [.git, target, work, dist]

@@ -1,0 +1,23 @@
+pkgname=drivewren
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Read-only drive maintenance and reporting'
+arch=(x86_64 aarch64)
+url=https://github.com/dane-berryman/DriveWren
+license=('GPL-3.0-only')
+depends=(gtk4 polkit util-linux smartmontools xdg-utils coreutils)
+makedepends=(cargo)
+source=("drivewren-$pkgver.tar.gz")
+sha256sums=('SKIP')
+build() {
+ cd "$srcdir/drivewren-$pkgver"
+ cargo build --release --locked
+}
+check() {
+ cd "$srcdir/drivewren-$pkgver"
+ cargo test --locked
+}
+package() {
+ cd "$srcdir/drivewren-$pkgver"
+ sh packaging/install.sh "$pkgdir/usr" host
+}
