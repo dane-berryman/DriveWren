@@ -10,9 +10,15 @@ fn text(s: &str, style: &str) -> Label {
 }
 fn card(flash: bool) -> Button {
     let (title, icon, description, badge, warning) = if flash {
-        ("Flash Capacity Tester","media-flash-symbolic","Check USB drives, SD and microSD cards for counterfeit capacity. Measure usable space and storage speed.","Coming Soon","Testing can permanently erase data")
+        (
+            "Fake Drive Detector",
+            "media-flash-symbolic",
+            "Test the real capacity and speed of SD cards, microSD cards, USB drives and SSDs.",
+            "Coming Soon",
+            "Testing can permanently erase data",
+        )
     } else {
-        ("Drive Maintenance","drive-harddisk-symbolic","Check SSD and HDD health, verify data readability, track due dates and print maintenance reports.","Read-only verification by default","Cold storage refresh is disabled")
+        ("Drive Refresh","drive-harddisk-symbolic","Scan cold storage from start to finish. Check drive health, track due dates and print reports.","Read-only scan","No data is rewritten by DriveWren")
     };
     let b = Button::new();
     b.set_hexpand(true);
@@ -43,7 +49,13 @@ fn card(flash: bool) -> Button {
     b.set_sensitive(!flash);
     b
 }
-pub fn build(win: &gtk::ApplicationWindow, page: &Box, history: &Box, dir: &Path) -> Button {
+pub fn build(
+    win: &gtk::ApplicationWindow,
+    page: &Box,
+    history: &Box,
+    dir: &Path,
+    enter: impl Fn(bool) + 'static,
+) -> Button {
     let root = Box::new(Vertical, 12);
     let scroll = gtk::ScrolledWindow::new();
     scroll.set_child(Some(&root));
@@ -123,6 +135,34 @@ pub fn build(win: &gtk::ApplicationWindow, page: &Box, history: &Box, dir: &Path
     cards.append(&maintenance);
     cards.append(&card(true));
     landing.append(&cards);
+    let tools = Button::new();
+    let row = Box::new(Horizontal, 14);
+    row.set_margin_start(16);
+    row.set_margin_end(16);
+    row.set_margin_top(10);
+    row.set_margin_bottom(10);
+    let icon = Image::from_icon_name("preferences-system-symbolic");
+    icon.set_pixel_size(30);
+    row.append(&icon);
+    let captions = Box::new(Vertical, 4);
+    captions.set_hexpand(true);
+    for (name, style) in [
+        ("Advanced Maintenance", "heading"),
+        (
+            "SMART diagnostics and drive details  •  Write tests disabled",
+            "dim-label",
+        ),
+    ] {
+        let l = text(name, style);
+        l.set_xalign(0.);
+        l.set_justify(gtk::Justification::Left);
+        captions.append(&l)
+    }
+    row.append(&captions);
+    row.append(&Image::from_icon_name("go-next-symbolic"));
+    tools.set_child(Some(&row));
+    tools.set_margin_top(6);
+    landing.append(&tools);
     compact.connect_toggled(move |c| {
         let result = if c.is_active() {
             std::fs::write(&pref, b"1")
@@ -150,19 +190,27 @@ pub fn build(win: &gtk::ApplicationWindow, page: &Box, history: &Box, dir: &Path
     stack.add_named(&landing, Some("home"));
     stack.add_named(page, Some("maintenance"));
     home.set_visible(false);
-    maintenance.connect_clicked({
-        let stack = stack.downgrade();
-        let home = home.clone();
-        let records = records.clone();
-        move |_| {
-            if let Some(stack) = stack.upgrade() {
-                records.set_active(false);
-                stack.set_visible_child_name("maintenance");
-                home.set_visible(true);
-                home.grab_focus();
+    let enter = std::rc::Rc::new(enter);
+    for (button, diagnostics) in [(&maintenance, false), (&tools, true)] {
+        button.connect_clicked({
+            let enter = enter.clone();
+            let stack = stack.downgrade();
+            let home = home.clone();
+            let records = records.clone();
+            move |_| {
+                if let Some(stack) = stack.upgrade() {
+                    if !home.is_sensitive() {
+                        return;
+                    }
+                    enter(diagnostics);
+                    records.set_active(false);
+                    stack.set_visible_child_name("maintenance");
+                    home.set_visible(true);
+                    home.grab_focus();
+                }
             }
-        }
-    });
+        });
+    }
     home.connect_clicked({
         let stack = stack.downgrade();
         let maintenance = maintenance.downgrade();

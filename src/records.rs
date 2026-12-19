@@ -96,7 +96,7 @@ pub fn report(dir: &Path, r: &V) -> Result<(), Box<dyn std::error::Error>> {
     );
     put(141., 18., &body)?;
     c.set_source_rgb(0.1, 0.16, 0.22);
-    let lines=format!("{}\nHardware ID   {}\n{}\n\nStarted   {}\nFinished   {}     /     {} seconds\nRead   {} bytes     /     {} bytes total\n{}\n\nSMART before    {}\nSMART after       {}\n\n{}\nRefresh   No recorded success    /    Next   Disabled\n\n{}\nKeep an independent backup. A full read cannot detect silent file corruption.\nIf errors appear, preserve recoverable data before further testing.",
+    let lines=format!("{}\nHardware ID   {}\n{}\n\nStarted   {}\nFinished   {}     /     {} seconds\nRead   {} bytes     /     {} bytes total\n{}\n\nSMART before    {}\nSMART after       {}\n\n{}\nForced rewrite   Disabled    •    Physical media refresh cannot be guaranteed\n\n{}\nKeep an independent backup. A full read cannot detect silent file corruption.\nIf errors appear, preserve recoverable data before further testing.",
 describe(&r["disk"]),f("id"),r["notes"].as_str().unwrap_or(""),f("start"),f("end"),r["seconds"],r["bytes"],r["disk"]["size"],f("errors"),f("before"),f("after"),f("schedule"),f("reason"));
     for (i, line) in lines.lines().enumerate() {
         put(186. + i as f64 * 28., 11., line)?

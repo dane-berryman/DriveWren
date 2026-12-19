@@ -4,15 +4,17 @@
 
 DriveWren is a Rust and GTK4 application for checking cold-storage drives and keeping printable A4 maintenance records offline. This release is read-only. Refresh and destructive tests are disabled.
 
+Drive Refresh checks readability without rewriting data. Internal SSD refresh depends on firmware and cannot be guaranteed. Fake Drive Detector is a disabled preview for SD, microSD, USB and SSD capacity testing. A read-only scan cannot establish genuine capacity.
+
 ## Try it
 
-Run `drivewren` as a regular desktop user. Choose **Drive Maintenance**, then select **Practice drive** and press **Start** for a simulated 64 MiB read. Select **Preview / Print PDF** to open the saved report in your desktop viewer and press Ctrl+P to print. **Reports & logs** opens the local data folder. **Export history** writes history.json there, replacing the previous export.
+Run `drivewren` as a regular desktop user. Choose **Drive Refresh**, then select **Practice drive** and press **Start read-only scan** for a simulated 64 MiB read. Select **Preview / Print PDF** to open the saved report in your desktop viewer and press Ctrl+P to print. **Reports & logs** opens the local data folder. **Export history** writes history.json there, replacing the previous export.
 
 For hardware use, install a native package with its root-owned reader and a working desktop Polkit agent. Check the serial number, connection and capacity before starting. Verification reads the whole disk, including unused space. It can slow the system and stress failing media. Prioritise recovery if a drive already shows signs of failure. A successful read cannot validate file contents against a known good backup.
 
-Choose **Health check** for one SMART snapshot. Unknown SMART data may indicate missing smartmontools, an incompatible USB bridge or a failed query. A snapshot is repeated in both report fields for health-only runs. Endurance estimates are based on NVMe percentage used, not a prediction of failure.
+Choose **Advanced Maintenance** and **Run SMART check** for one SMART snapshot. Unknown SMART data may indicate missing smartmontools, an incompatible USB bridge or a failed query. A snapshot is repeated in both report fields for health-only runs. Endurance estimates are based on NVMe percentage used, not a prediction of failure.
 
-Use **Drive notes & advanced settings** to save a name and storage location together and adjust the per-drive interval. Only a passed full verification advances the date. The default is six calendar months. The main view uses the latest recorded snapshot until another operation runs. Rescan after connecting or disconnecting hardware.
+Use **Drive notes & schedule** to save a name and storage location together and adjust the per-drive interval. Only a passed full verification advances the date. The default is six calendar months. The main view uses the latest recorded snapshot until another operation runs. Rescan after connecting or disconnecting hardware.
 
 ## Build
 
