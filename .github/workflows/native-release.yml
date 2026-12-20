@@ -1,0 +1,50 @@
+name: Publish native packages
+on:
+  push:
+    branches: [main]
+    paths: ['releases/v0.1.0.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: native-v0.1.0
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev rpm
+      - run: cargo test --locked
+      - run: cargo install cargo-generate-rpm --version 0.21.1 --locked
+      - run: bash packaging/build.sh --native-only
+      - run: |
+          cd dist
+          dpkg-deb -f *.deb Version | grep -Fx 0.1.0
+          rpm -qp --qf '%{VERSION}\n' *.rpm | grep -Fx 0.1.0
+          dpkg-deb -c *.deb | grep 'usr/lib/drivewren/drivewren-reader$'
+          rpm -qpl *.rpm | grep '/usr/lib/drivewren/drivewren-reader$'
+          sha256sum *.deb *.rpm > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native
+          path: dist/
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: native
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          gh release create v0.1.0 --target "$GITHUB_SHA" --prerelease --title 'DriveWren 0.1.0 — Debian and Fedora' --notes-file releases/v0.1.0.md dist/*.deb dist/*.rpm dist/SHA256SUMS

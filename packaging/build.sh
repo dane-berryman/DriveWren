@@ -18,6 +18,7 @@ END
 dpkg-deb --root-owner-group --build "$stage/deb" dist/drivewren_0.1.0_amd64.deb
 cargo generate-rpm --auto-req builtin
 cp target/generate-rpm/*.rpm dist/
+if [[ ${1:-} == --native-only ]]; then exit 0; fi
 sh packaging/install.sh "$stage/AppDir/usr"
 cp packaging/*.desktop packaging/*.svg "$stage/AppDir/"
 ln -s usr/bin/drivewren "$stage/AppDir/AppRun"

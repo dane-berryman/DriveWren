@@ -38,7 +38,7 @@ sudo install -D -o root -g root -m755 target/release/drivewren-reader /usr/lib/d
 * The thin AppImage uses host GTK4 and a separate host reader. It can run the simulation alone. See [AppImage architecture](https://docs.appimage.org/reference/architecture.html).
 * Arch users can put the local drivewren-0.1.0.tar.gz source archive beside PKGBUILD, verify the checksum, then run makepkg -si. The recipe assumes a trusted local archive. ARM64 is experimental.
 * Flatpak is a simulation and history build. From a clean source tree run `mkdir -p .cargo && cargo vendor --locked vendor > .cargo/config.toml` then run flatpak-builder with the included manifest and a build directory outside the tree. Install the corresponding GNOME 50 SDK, platform and Rust extension first. No host device or host command permissions are requested. See [sandbox permissions](https://docs.flatpak.org/en/latest/sandbox-permissions.html).
-* GitHub Actions tests pushes and pull requests. Version tags also build downloadable workflow artifacts. No release signing or automatic publication.
+* GitHub Actions tests pushes and pull requests. Version tags also build downloadable workflow artifacts. The native release workflow publishes v0.1.0 as an unsigned prerelease when its release notes land on main.
 
 ## Validation and limits
 
