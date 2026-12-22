@@ -1,5 +1,7 @@
 # DriveWren
 
+DriveWren is part of [BlueWren OS](https://github.com/dane-berryman/BlueWren-OS), a Cinnamon desktop project for Fedora.
+
 **Refresh. Verify. Preserve.** · WrenLuma · 0.1.0 development build · GPL-3.0-only
 
 DriveWren is a Rust and GTK4 application for checking cold-storage drives and keeping printable A4 maintenance records offline. This release is read-only. Refresh and destructive tests are disabled.
