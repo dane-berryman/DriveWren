@@ -4,6 +4,8 @@
 
 DriveWren is a Rust and GTK4 application for checking cold-storage drives and keeping printable A4 maintenance records offline. This release is read-only. Refresh and destructive tests are disabled.
 
+The “Wren” in DriveWren refers to the Australian Superb Fairywren (*Malurus cyaneus*).
+
 Drive Refresh checks readability without rewriting data. Internal SSD refresh depends on firmware and cannot be guaranteed. Fake Drive Detector is a disabled preview for SD, microSD, USB and SSD capacity testing. A read-only scan cannot establish genuine capacity.
 
 ## Try it
